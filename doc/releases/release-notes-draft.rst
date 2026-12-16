@@ -119,6 +119,17 @@ Libraries / Subsystems
     server work on BR/EDR connections, over an ATT bearer on the ATT PSM. See
     :ref:`bt_gatt_over_br`.
 
+* C++
+
+  * Added :kconfig:option:`CONFIG_CPP_THREADSAFE_STATICS` (enabled by default
+    for toolchains other than IAR), implementing ``__cxa_guard_acquire``,
+    ``__cxa_guard_release``, and ``__cxa_guard_abort`` with kernel
+    synchronization primitives for the 32-bit ARM C++ ABI and Itanium C++ ABI
+    (64-bit guard), including under :kconfig:option:`CONFIG_MINIMAL_LIBCPP`.
+    Applications that do not initialize function-local statics concurrently can
+    disable :kconfig:option:`CONFIG_CPP_THREADSAFE_STATICS` to omit thread-safe
+    guard synchronization and runtime overhead. See :ref:`language_cpp`.
+
 * Display
 
   * Display timings can be read and set at runtime with

@@ -56,6 +56,7 @@ included:
 * Virtual functions
 * Virtual tables
 * Static global object constructors
+* Thread-safe initialization of function-local static variables
 * Dynamic object management with the **new** and **delete** operators
 * Exceptions
 * :abbr:`RTTI (runtime type information)`
@@ -68,6 +69,27 @@ use of C++ is restricted to application code.
 In order to make use of the C++ exceptions, the
 :kconfig:option:`CONFIG_CPP_EXCEPTIONS` must be selected in the application
 configuration file.
+
+:kconfig:option:`CONFIG_CPP_THREADSAFE_STATICS` is enabled by default for
+toolchains other than IAR and targets the 32-bit ARM C++ ABI and Itanium C++
+ABI (64-bit guard). Zephyr implements the C++ ABI guard routines
+(``__cxa_guard_acquire``, ``__cxa_guard_release``, and ``__cxa_guard_abort``)
+with kernel synchronization primitives, including under
+:kconfig:option:`CONFIG_MINIMAL_LIBCPP`.
+
+Do not trigger first-time initialization of a guarded function-local static
+from an ISR. First-time initialization from an ISR triggers a kernel panic. Do
+not initialize a function-local static recursively from its own constructor.
+
+With :kconfig:option:`CONFIG_USERSPACE`, the multithreaded slow path runs
+inside kernel system calls. Those system calls check user write access and
+alignment on the guard variable before they lock the kernel-private guard
+mutex. Place any function-local static accessed from user mode in a memory
+partition writable by those threads. To save code size and RAM when local
+statics never initialize concurrently, set
+``CONFIG_CPP_THREADSAFE_STATICS=n``. That option passes the compiler's
+no-threadsafe-statics flag (``-fno-threadsafe-statics`` on GCC and Clang) and
+omits the guard runtime.
 
 Zephyr Minimal C++ Library
 **************************
