@@ -1,0 +1,30 @@
+# Copyright (c) 2026 Google LLC
+# SPDX-License-Identifier: Apache-2.0
+
+source "Kconfig.zephyr"
+
+config TEST_CPP_GUARD_ISR_FATAL
+	bool "Test fatal panic on ISR first-time local static initialization"
+	depends on CPP_THREADSAFE_STATICS
+	select TEST
+	help
+	  Build the standalone fatal test that triggers first-time
+	  initialization of a guarded function-local static from ISR context
+	  and checks for K_ERR_KERNEL_PANIC.
+
+config TEST_CPP_GUARD_ISR_FINISH_FATAL
+	bool "Test fatal panic on ISR guard release"
+	depends on TEST_CPP_GUARD_ISR_FATAL
+	help
+	  Claim a static ABI guard in thread context, then call
+	  __cxa_guard_release() from ISR context and check for
+	  K_ERR_KERNEL_PANIC.
+
+config TEST_CPP_GUARD_ST_RECURSIVE_FATAL
+	bool "Test fatal panic on single-threaded recursive local static initialization"
+	depends on CPP_THREADSAFE_STATICS && !MULTITHREADING
+	select TEST
+	help
+	  Build the standalone fatal test that triggers recursive
+	  initialization of a guarded function-local static with
+	  CONFIG_MULTITHREADING=n and checks for K_ERR_KERNEL_PANIC.
