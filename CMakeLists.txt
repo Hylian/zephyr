@@ -362,6 +362,13 @@ if(NOT CONFIG_CPP_RTTI)
   zephyr_compile_options($<$<COMPILE_LANGUAGE:CXX>:$<TARGET_PROPERTY:compiler-cpp,no_rtti>>)
 endif()
 
+if(CONFIG_CPP AND NOT CONFIG_CPP_THREADSAFE_STATICS)
+  # @Intent: Obtain compiler specific flags related to C++ thread-safe static initialization
+  zephyr_compile_options(
+    $<$<COMPILE_LANGUAGE:CXX>:$<TARGET_PROPERTY:compiler-cpp,no_threadsafe_statics>>
+  )
+endif()
+
 if(CONFIG_MISRA_SANE)
   # @Intent: Obtain toolchain compiler flags relating to MISRA.
   zephyr_compile_options($<$<COMPILE_LANGUAGE:C>:$<TARGET_PROPERTY:compiler,warning_error_misra_sane>>)

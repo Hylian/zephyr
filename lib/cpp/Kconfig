@@ -176,6 +176,27 @@ config CPP_RTTI
 
 endif # !MINIMAL_LIBCPP
 
+config CPP_THREADSAFE_STATICS
+	bool "Thread-safe initialization of function-local static variables"
+	default y
+	depends on "$(ZEPHYR_TOOLCHAIN_VARIANT)" != "iar"
+	help
+	  Enable thread-safe initialization of function-local static variables
+	  as required by the C++11 standard.
+
+	  When enabled (default when ZEPHYR_TOOLCHAIN_VARIANT is not "iar"),
+	  Zephyr provides the C++ ABI guard routines (__cxa_guard_acquire,
+	  __cxa_guard_release, and __cxa_guard_abort) for the 32-bit ARM and
+	  Itanium C++ ABIs, backed by Zephyr synchronization primitives so
+	  concurrent threads initializing a function-local static serialize
+	  safely. First-time initialization of a guarded local static is
+	  forbidden from ISR context and triggers a kernel panic.
+
+	  When disabled, the compiler is passed the no-threadsafe-statics
+	  flag (-fno-threadsafe-statics on GCC and Clang) and Zephyr does
+	  not compile the guard runtime, reducing code size and RAM usage
+	  when function-local statics are not initialized concurrently.
+
 endif # CPP
 
 endmenu
