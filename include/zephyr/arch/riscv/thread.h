@@ -21,6 +21,7 @@
 
 #ifndef _ASMLANGUAGE
 #include <stdbool.h>
+#include <zephyr/toolchain.h>
 #include <zephyr/types.h>
 
 /*
@@ -97,7 +98,7 @@ struct _thread_arch {
 	uintptr_t satp; /* SATP value for this thread's address space */
 #endif
 #if defined(CONFIG_CPP) && !defined(CONFIG_FPU_SHARING) && !defined(CONFIG_USERSPACE) && \
-	!defined(CONFIG_PMP_STACK_GUARD) && !defined(CONFIG_RISCV_MMU)
+	!defined(CONFIG_PMP_KERNEL_MODE_DYNAMIC) && !defined(CONFIG_RISCV_MMU)
 	/* Empty struct has size 0 in C, size 1 in C++. Force them to be the same. */
 	uint8_t unused_cpp_size_compatibility;
 #endif
